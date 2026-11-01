@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets
+.env
+
+# embeddings, model weights
+checkpoints/*
+!checkpoints/.gitkeep
+*.pt
+*.bin
+*.kv
+*.vectors.npy
+
+# Weights & Biases local run files
+wandb/
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+
+# Presentation slides
+*.pptx
+*.pdf

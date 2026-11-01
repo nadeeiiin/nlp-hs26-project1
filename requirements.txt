@@ -1,0 +1,11 @@
+torch>=2.2
+datasets>=2.19
+gensim>=4.3.3
+numpy
+wandb>=0.17
+python-dotenv
+nltk
+jupyterlab
+ipykernel
+matplotlib
+nbformat
