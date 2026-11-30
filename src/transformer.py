@@ -10,13 +10,19 @@ from transformers import AutoConfig, AutoModelForMultipleChoice, get_linear_sche
 from preprocessing import normalize_apostrophes
 
 INPUT_FORMATS = ("A", "B")
+INPUT_MODES = ("full", "hyponly")
 
 
-def encode_candidate(tokenizer, o1: str, h: str, o2: str, input_format: str) -> list[int]:
+def encode_candidate(tokenizer, o1: str, h: str, o2: str, input_format: str, input_mode: str = "full") -> list[int]:
     """Token ids of one candidate.
     A: pair (O1 O2, h)       -> <s> O1 O2 </s></s> h </s>
-    B: story order           -> <s> O1 </s> h </s> O2 </s>"""
+    B: story order           -> <s> O1 </s> h </s> O2 </s>
+    input_mode="hyponly" (ablation): only the hypothesis -> <s> h </s> (input_format is ignored)"""
     o1, h, o2 = (normalize_apostrophes(t) for t in (o1, h, o2))
+    if input_mode == "hyponly":
+        return tokenizer(h)["input_ids"]
+    if input_mode != "full":
+        raise ValueError(f"input_mode must be one of {INPUT_MODES}, got {input_mode!r}")
     if input_format == "A":
         return tokenizer(f"{o1} {o2}", h)["input_ids"]
     if input_format == "B":
@@ -28,10 +34,10 @@ def encode_candidate(tokenizer, o1: str, h: str, o2: str, input_format: str) -> 
 class ARTMultipleChoiceDataset(Dataset):
     """Per example: ([ids candidate 1, ids candidate 2], label)."""
 
-    def __init__(self, split, tokenizer, input_format: str = "A"):
+    def __init__(self, split, tokenizer, input_format: str = "A", input_mode: str = "full"):
         self.items = []
         for ex in split:
-            cands = [encode_candidate(tokenizer, ex["observation_1"], ex[h], ex["observation_2"], input_format)
+            cands = [encode_candidate(tokenizer, ex["observation_1"], ex[h], ex["observation_2"], input_format, input_mode)
                      for h in ("hypothesis_1", "hypothesis_2")]
             self.items.append((cands, int(ex["label"])))
 
