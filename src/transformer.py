@@ -90,7 +90,8 @@ def evaluate(model, loader, device) -> dict:
 
 def train(model, datasets: dict, config: dict, collate, device, run=None, ckpt_path=None):
     """AdamW + linear warmup/decay, gradient clipping, early stopping on val ACCURACY (patience in epochs),
-    best checkpoint by val accuracy. Returns the model with the best weights + best metrics."""
+    best checkpoint by val accuracy. Returns the model with the best weights + best metrics.
+    config["min_delta"]: val acc must improve by MORE than this to count as a new best (0 = any improvement)."""
     train_loader = DataLoader(datasets["train"], batch_size=config["batch_size"], shuffle=True, collate_fn=collate)
     val_loader = DataLoader(datasets["validation"], batch_size=config["batch_size"], collate_fn=collate)
 
@@ -138,7 +139,7 @@ def train(model, datasets: dict, config: dict, collate, device, run=None, ckpt_p
         if run is not None:
             run.log(metrics)
 
-        if val["acc"] > best["val_acc"]:
+        if val["acc"] > best["val_acc"] + config["min_delta"]:
             best = {"val_acc": val["acc"], "val_loss": val["loss"], "epoch": epoch}
             epochs_without_improvement = 0
             if ckpt_path is not None:
