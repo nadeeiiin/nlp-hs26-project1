@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import torch
 from torch.utils.data import Dataset, DataLoader
-from transformers import AutoConfig, AutoModelForMultipleChoice, get_linear_schedule_with_warmup
+from transformers import AutoConfig, AutoModelForMultipleChoice, get_scheduler
 
 from preprocessing import normalize_apostrophes
 
@@ -105,7 +105,20 @@ def train(model, datasets: dict, config: dict, collate, device, run=None, ckpt_p
     ]
     optimizer = torch.optim.AdamW(params, lr=config["lr"])
     total_steps = len(train_loader) * config["max_epochs"]
-    scheduler = get_linear_schedule_with_warmup(optimizer, int(config["warmup_ratio"] * total_steps), total_steps)
+    
+    if config.get("scheduler", "linear") == "onecycle":
+        scheduler = torch.optim.lr_scheduler.OneCycleLR(
+            optimizer,
+            max_lr=config["lr"],
+            total_steps=total_steps,
+            pct_start=config.get("pct_start", 0.3),
+            anneal_strategy="cos",
+            cycle_momentum=True, #default
+        )
+    else:   # any Hugging Face scheduler by name
+        scheduler = get_scheduler(config.get("scheduler", "linear"), optimizer,
+                                  num_warmup_steps=int(config["warmup_ratio"] * total_steps),
+                                  num_training_steps=total_steps)
 
     best = {"val_acc": -1.0, "val_loss": None, "epoch": None}
     epochs_without_improvement = 0
