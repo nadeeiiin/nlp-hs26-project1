@@ -10,3 +10,6 @@ ipykernel
 matplotlib
 nbformat
 transformers
+accelerate
+bitsandbytes
+mistral-common
