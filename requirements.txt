@@ -13,3 +13,6 @@ transformers
 accelerate
 bitsandbytes
 mistral-common
+pandas
+scipy
+scikit-learn

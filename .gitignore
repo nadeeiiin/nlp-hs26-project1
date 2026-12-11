@@ -31,3 +31,5 @@ wandb/
 # Presentation slides
 *.pptx
 *.pdf
+
+artifacts/
